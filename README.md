@@ -1,5 +1,8 @@
 ﻿# ntr-md-cli
 
+[中文](./README.md) | [English](./README.en.md)
+
+
 `ntr-md-cli` 是一个用于管理项目目录树中 `CLAUDE.md` 与 `AGENTS.md` 的 CLI 工具。
 
 它面向两类典型场景：
@@ -433,3 +436,4 @@ pnpm build
 ## License
 
 MIT
+
