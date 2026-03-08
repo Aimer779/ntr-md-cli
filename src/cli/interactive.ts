@@ -34,17 +34,11 @@ export async function promptForRunConfig(config: ResolvedConfig): Promise<Resolv
     choices: targetChoices,
   })) as MdFileType;
 
-  const dryRun = await confirm({
-    message: 'Run in dry-run mode?',
-    default: config.dryRun,
-  });
-
   return {
     ...config,
     mode,
     source,
     target,
-    dryRun,
   };
 }
 
@@ -62,11 +56,11 @@ export async function confirmWarnings(warnings: string[]): Promise<boolean> {
 export async function confirmPlanExecution(plan: OperationPlan): Promise<boolean> {
   const dangerCount = plan.actions.filter((action) => action.risk === 'danger').length;
   const prompt = dangerCount > 0
-    ? `Plan contains ${dangerCount} danger operation(s). Continue?`
-    : `Execute ${plan.summary.planned - plan.summary.skipped} planned operation(s)?`;
+    ? `Preview complete. Plan contains ${dangerCount} danger operation(s). Execute it now?`
+    : `Preview complete. Execute ${plan.summary.planned - plan.summary.skipped} planned operation(s) now?`;
 
   return confirm({
     message: prompt,
-    default: false,
+    default: true,
   });
 }

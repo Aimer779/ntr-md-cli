@@ -241,8 +241,14 @@ ntr-md run --dir "D:\code\my-app" --interactive
 
 - 选择 `replace` / `coexist` / `reference`
 - 选择 `source` / `target`
-- 是否以 `dry-run` 执行
+- 先展示详细计划预览
 - 是否继续执行风险操作
+
+如果你只是想预览，可以显式传入：
+
+```bash
+ntr-md run --dir "D:\code\my-app" --interactive --dry-run
+```
 
 ### 无头使用
 

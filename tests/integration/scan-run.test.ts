@@ -43,6 +43,26 @@ describe('scan and run commands', () => {
     expect(targetContent).toBe('hello from source');
   });
 
+  it('prints detailed dry-run steps in text mode', async () => {
+    const cwd = await createTempDir();
+    await writeFixtureFile(cwd, 'packages/a/CLAUDE.md', 'hello from source');
+
+    const output = await captureStdout(async () => {
+      await runRunCommand({
+        dir: cwd,
+        mode: 'replace',
+        dryRun: true,
+        gitCheck: false,
+      });
+    });
+
+    expect(output).toContain('Plan details:');
+    expect(output).toContain('WRITE');
+    expect(output).toContain('DELETE');
+    expect(output).toContain('AGENTS.md');
+    expect(output).toContain('CLAUDE.md');
+  });
+
   it('writes reference content in reference mode when forced', async () => {
     const cwd = await createTempDir();
     await writeFixtureFile(cwd, 'packages/a/CLAUDE.md', 'hello from source');

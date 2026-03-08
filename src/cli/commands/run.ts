@@ -6,6 +6,7 @@ import { scanProject } from '../../core/scanner.js';
 import { runSafetyChecks } from '../../core/safety.js';
 import { AppError } from '../../errors/AppError.js';
 import { ERROR_CODES } from '../../errors/codes.js';
+import type { ActionType } from '../../types/common.js';
 import type { CliArgs, ResolvedConfig } from '../../types/config.js';
 import type { ExecutionResult, OperationPlan } from '../../types/operations.js';
 import { createLogger } from '../../utils/logger.js';
@@ -27,6 +28,36 @@ function renderPlanSummary(plan: OperationPlan): string[] {
     `Warnings: ${plan.summary.warnings}`,
     `Dangers: ${plan.summary.dangers}`,
   ];
+}
+
+function getStepVerb(type: ActionType): string {
+  switch (type) {
+    case 'writeTarget':
+      return 'WRITE';
+    case 'deleteSource':
+      return 'DELETE';
+    case 'warn':
+      return 'WARN';
+    case 'skip':
+      return 'SKIP';
+    default:
+      return String(type).toUpperCase();
+  }
+}
+
+function renderPlanDetails(plan: OperationPlan): string[] {
+  const lines: string[] = ['Plan details:'];
+
+  for (const action of plan.actions) {
+    lines.push(`[${action.risk.toUpperCase()}] ${action.dir} - ${action.reason}`);
+
+    for (const step of action.steps) {
+      const pathText = step.path ?? '(no path)';
+      lines.push(`  ${getStepVerb(step.type)} ${pathText} - ${step.reason}`);
+    }
+  }
+
+  return lines;
 }
 
 function mergeWarnings(config: ResolvedConfig, plan: OperationPlan, warnings: string[]): OperationPlan {
@@ -76,6 +107,12 @@ export async function runRunCommand(cliArgs: CliArgs): Promise<void> {
       logger.info(line);
     }
 
+    if (interactiveSession || config.dryRun) {
+      for (const line of renderPlanDetails(plan)) {
+        logger.info(line);
+      }
+    }
+
     for (const warning of plan.warnings) {
       logger.warn(warning);
     }
@@ -119,6 +156,10 @@ function emitRunOutput(result: ExecutionResult, plan: OperationPlan, json: boole
   logger.info(`Skipped: ${result.summary.skipped}`);
   logger.info(`Warnings: ${result.summary.warnings}`);
   logger.info(`Dangers: ${result.summary.dangers}`);
+
+  if (result.dryRun) {
+    logger.info('Preview only. Re-run without `--dry-run` to apply these changes.');
+  }
 
   for (const warning of plan.warnings) {
     logger.warn(warning);
